@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Store } from "lucide-react";
+import { Shield, Store } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useComingSoon } from "@/components/ComingSoonProvider";
 import { NAV_ITEMS } from "@/lib/navItems";
 import { BranchSwitcher } from "@/components/BranchSwitcher";
 import { useIsNavHidden } from "@/lib/businessMode";
+import { BusinessStatusGate } from "@/components/BusinessStatusGate";
+import { useIsPlatformAdmin } from "@/lib/platformAdmin";
 
 /**
  * Shared between the fixed desktop sidebar and the mobile slide-in drawer
@@ -19,6 +21,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const showComingSoon = useComingSoon();
   const pathname = usePathname();
   const isHidden = useIsNavHidden();
+  const isPlatformAdmin = useIsPlatformAdmin();
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !isHidden(item.title) && (item.permission === null || hasPermission(item.permission))
@@ -26,6 +29,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-primary-navy text-white">
+      <BusinessStatusGate />
       <div className="flex items-center gap-2 px-5 py-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-orange">
           <Store size={18} />
@@ -65,6 +69,18 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </button>
           );
         })}
+        {isPlatformAdmin && (
+          <Link
+            href="/dashboard/admin"
+            onClick={onNavigate}
+            className={`mt-2 flex items-center gap-3 rounded-lg border border-white/15 px-3 py-2.5 text-sm font-medium transition ${
+              pathname === "/dashboard/admin" ? "bg-brand-orange text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Shield size={18} />
+            Admin panel
+          </Link>
+        )}
       </nav>
 
       <div className="border-t border-white/10 px-5 py-4 text-center text-[11px] text-white/40">
